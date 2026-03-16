@@ -14,7 +14,7 @@ use crate::sql::sql_provider_datafusion::{
 use datafusion::{
     arrow::datatypes::SchemaRef,
     error::{DataFusionError, Result as DataFusionResult},
-    physical_plan::{stream::RecordBatchStreamAdapter, SendableRecordBatchStream},
+    physical_plan::{stream::RecordBatchStreamAdapter, PhysicalExpr, SendableRecordBatchStream},
     sql::{
         unparser::dialect::{DefaultDialect, Dialect},
         TableReference,
@@ -81,6 +81,7 @@ impl<T, P> SQLExecutor for SqlTable<T, P> {
         &self,
         query: &str,
         schema: SchemaRef,
+        _filters: &[Arc<dyn PhysicalExpr>],
     ) -> DataFusionResult<SendableRecordBatchStream> {
         let fut = get_stream(
             Arc::clone(&self.pool),
